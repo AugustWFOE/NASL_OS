@@ -285,9 +285,6 @@ uint64_t loneshaSolver(uint64_t start, uint64_t end,
 
         if (first_bytes_of_hash == first_bytes && memcmp(hash, target_hash, 32) == 0)
         {
-            pthread_mutex_lock(&database_mutex);
-            insert(&database, hash, i);
-            pthread_mutex_unlock(&database_mutex);
             return i;
         }
 
