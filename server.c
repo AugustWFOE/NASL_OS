@@ -235,14 +235,13 @@ void *adventurer(void *arg)
         {
             answer = *search;
             found_answer = 1;
-            printf("CACHE HIT! Answer: %llu\n",
-           (unsigned long long)answer);
+          
         }
         pthread_mutex_unlock(&database_mutex);
 
         if(found_answer == 0)
         {
-              printf("CACHE MISS!\n");
+          
 
             printf(
                 "Searching from %llu to %llu\n",
@@ -254,8 +253,7 @@ void *adventurer(void *arg)
                 quest->end,
                 quest->hash);
             
-            printf("BRUTE FORCE ANSWER: %llu\n",
-            (unsigned long long)answer);
+            
         }
 
         uint64_t answer_net = htobe64(answer);
