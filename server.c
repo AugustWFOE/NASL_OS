@@ -20,11 +20,16 @@
 
 #include <errno.h>
 
+#include <stdatomic.h>
+
 // sem_t thread_slots;
 
 void *adventurer(void *client); // answeringMachine
 uint64_t loneshaSolver(uint64_t start, uint64_t end, const uint8_t *target_hash);
 int checkRequestSize(int client_fd, uint8_t *req_buf);
+
+_Atomic uint64_t hash_counter = 0;
+int counter_increment = 100;
 
 struct request
 {
@@ -215,7 +220,12 @@ void *adventurer(void *arg)
 
         while (isQueueEmpty())
         {
-            pthread_cond_wait(&quest_available, &quest_mutex);
+            
+            int old_counter = atomic_fetch_add(&hash_counter, counter_increment);
+            for(int i = old_counter; i > old_counter + counter_increment){
+
+            };
+            
         }
 
         struct request *quest = getRequest();
