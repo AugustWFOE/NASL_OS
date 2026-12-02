@@ -222,6 +222,17 @@ void *adventurer(void *arg)
             quest->end,
             quest->hash);
 
+        printf(
+            "Start: %llu | End: %llu | Answer: %llu | "
+            "Hashes: %llu | Position: %.2f%% | Priority: %u\n",
+            (unsigned long long)quest->start,
+            (unsigned long long)quest->end,
+            (unsigned long long)answer,
+            (unsigned long long)(answer - quest->start + 1),
+            ((double)(answer - quest->start) /
+             (quest->end - quest->start)) *
+                100.0,
+            (unsigned int)quest->prio);
         uint64_t answer_net = htobe64(answer);
 
         size_t total_sent = 0;
