@@ -296,33 +296,38 @@ uint64_t loneshaSolver(uint64_t start, uint64_t end,
     // We start from the start value of message
     for (uint64_t i = start;; i++)
     {
+        // We convert the number to little endian
         uint64_t le_val = htole64(i);
-
+        // We run the hash function to see if the number we have generated gives the same hash as we have been given
         lonesha256(hash,
                    (const unsigned char *)&le_val,
                    sizeof(le_val));
-
+        // We take the first 8 bytes of the hash
         uint64_t first_bytes_of_hash;
         memcpy(&first_bytes_of_hash, hash, 8);
-
+        // If the first 8 bytes of the hash we have generated is equal to the target hash then we have found it
         if (first_bytes_of_hash == first_bytes && memcmp(hash, target_hash, 32) == 0){
+            // We add the hash and the corresponding solution to the hashtable
             pthread_mutex_lock(&database_mutex);
             insert(&database, hash, i);
             pthread_mutex_unlock(&database_mutex);
+            // We then return the solution
             return i;
         }
             
-
+        // If we have reached the end without finding the hash we should break so we can fail
         if (i == end)
             break;
     }
 
     return 0;
 }
-
+// This method is used to read the request coming from the client
 int readRequest(int client_fd, uint8_t *req_buf)
 {
+    //We define the amount we have read as 0
     ssize_t total_read = 0;
+    // While the amount we have read is less than the packet size we continue reading
     while (total_read < PACKET_REQUEST_SIZE)
     {
         ssize_t bytes = read(client_fd, req_buf + total_read, PACKET_REQUEST_SIZE - total_read);
