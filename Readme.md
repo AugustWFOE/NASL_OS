@@ -30,8 +30,8 @@ Branch
 * LucaAftExperiment - (after experiment)
 
 * main-basic - Contains the basic version of the server AKA prototype
-* NonPrioQueueBranch -
-* queueFunc - 
+* NonPrioQueueBranch - Contains the experiment where the queue doesn't sort after priority
+* queueFunc - Contains the experiment with the method queuefunc
 
 Authors
 
