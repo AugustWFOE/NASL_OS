@@ -26,7 +26,8 @@ Branch
 * LucaBefExperiment - (before the experiment)
 * LucaAftExperiment - (after experiment)
 
-* NonPrioQueueBranch
+* main-basic - Contains the basic version of the server AKA prototype
+* NonPrioQueueBranch - 
 
 Authors
 
