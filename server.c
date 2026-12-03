@@ -293,16 +293,30 @@ void *adventurer(void *arg)
 
             pthread_mutex_unlock(&quest_mutex);
 
-            
-
             uint64_t old_counter = atomic_fetch_add(&hash_counter, counter_increment);
-            if (lookup(&database, old_counter) == NULL){
+
+            printf("Thread %lu reserved %llu to %llu\n",
+            (unsigned long)pthread_self(),
+            (unsigned long long)old_counter,
+            (unsigned long long)(old_counter + counter_increment - 1));
+
+
+
                 for(uint64_t i = old_counter; i < old_counter + counter_increment){
+
                     uint8_t hash[32];
                     uint64_t le_val = htole64(i);
+
                     lonesha256(hash, (const unsigned char *)&le_val, sizeof(le_val));
-                };
-            };
+
+                    pthread_mutex_lock(&database_mutex);
+                    int insert_result = insert(&database, hash, i);
+                    pthread_mutex_unlock(&database_mutex);
+
+                    if (insert_result != 0){
+                        printf("Catastrophic failure");
+                    }
+            }
         }
 
     
