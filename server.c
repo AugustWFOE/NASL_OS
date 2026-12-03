@@ -83,11 +83,6 @@ int main(int argc, char *argv[])
         return 1;
     };
 
-    // if (sem_init(&thread_slots, 0, MAX_THREADS) == -1)
-    // {
-    //     perror("sem_init");
-    //     return 1;
-    // }
 
     uint16_t port_number = (uint16_t)atoi(argv[1]); // Perhaps this should be validated
 
@@ -148,7 +143,7 @@ int main(int argc, char *argv[])
             uint64_t answer_net = htobe64(search);
             ssize_t bytes = send(
                 quest->client_fd,
-                8 ,
+                uint8_t ,
                 PACKET_RESPONSE_SIZE,
                 MSG_NOSIGNAL);
         }
