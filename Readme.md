@@ -4,7 +4,10 @@ This is a project using multithreaded TCP sockets in C. This server will reverse
 using sha256. The server employs two data structures; a priority queue and a hashtable.
 It also uses mutex to handle race conditions.
 
-To compile the server run the commands:
+To compile the server run the commands (clean is only necessary if there's a server executable):
+
+make clean
+
 make
 
 And for starting the server run:
@@ -19,7 +22,7 @@ Repository Structure
 * messages.h - Defines the request and response packet structure
 
 Branch 
-* main - Finial implementation
+* main - Final implementation
 * Without-Hashtable-Experiment - Is main but without the hashtable (Used for Nikolaj's Experiment)
 * AugustExperiment - Contains the experiment regarding Work during Idle State
 * SimonExperiment - Contains the experiment regarding the moving the hashtable
