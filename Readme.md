@@ -20,11 +20,13 @@ Repository Structure
 
 Branch 
 * main - Finial implementation
-* Without-Hashtable-Experiment - Is main but without the hashtable
-* SimonExperiment
-* NonPrioQueueBranch
+* Without-Hashtable-Experiment - Is main but without the hashtable (Used for Nikolaj's Experiment)
+* AugustExperiment - Contains the experiment regarding Work during Idle State
+* SimonExperiment - Contains the experiment regarding the Priority Queue
 * LucaBefExperiment - (before the experiment)
 * LucaAftExperiment - (after experiment)
+
+* NonPrioQueueBranch
 
 Authors
 
