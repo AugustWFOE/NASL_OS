@@ -302,7 +302,7 @@ void *adventurer(void *arg)
 
 
 
-                for(uint64_t i = old_counter; i < old_counter + counter_increment);{
+                for(uint64_t i = old_counter; i < old_counter + counter_increment; i++){
 
                     uint8_t hash[32];
                     uint64_t le_val = htole64(i);
