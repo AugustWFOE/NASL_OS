@@ -17,9 +17,9 @@ Repository Structure
 * Makefile – Compilation instructions
 
 Branch 
-main - Finial implementation
-Without-Hashtable-Experiment - Is main but without the hashtable
-SimonExperiment
+* main - Finial implementation
+* Without-Hashtable-Experiment - Is main but without the hashtable
+* SimonExperiment
 
 Authors
 
