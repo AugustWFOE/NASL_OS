@@ -33,13 +33,15 @@ int create_hashtable(HashTable *table, size_t bucket_count){
         return -1;
     }
 
-    //alucates memory for all the buckets.
+    //allucates memory for all the buckets.
     table->buckets = calloc(bucket_count, sizeof(Bucket));
 
+    //checks the buckets has memory
     if(table->buckets == NULL){
         return -1;
     }
 
+    //Initialize variables
     table->buckets_count = bucket_count;
     table->node_count = 0;
 
@@ -47,26 +49,27 @@ int create_hashtable(HashTable *table, size_t bucket_count){
 }
 
 static uint64_t hash_function(HashTable *table, uint8_t *hash){
+    
     //hash funktion
     uint64_t bucket_index = 0;
     uint64_t hash8bytes;
 
+    //copies the 8 first values of hash into hash8bytes
     memcpy(&hash8bytes, hash, 8);
 
+    //get the bucket_index
     bucket_index = hash8bytes & (table->buckets_count - 1);
 
-    //takes modulo of all the bytes in the hash
-    // for(int i = 0; i<32; i++){
-    //     bucket_index = ((bucket_index * 256) + hash[i]) % table->buckets_count;
-    // }
 
     return bucket_index;
 }
 
 uint64_t *lookup(HashTable *table, uint8_t *hash){
 
+    //gets bucket_index
     uint64_t bucket_index = hash_function(table, hash);
 
+    //gets the first node in the bucket
     Node *nextNode = table->buckets[bucket_index].head;
 
     //no bucket with the answer
@@ -74,21 +77,27 @@ uint64_t *lookup(HashTable *table, uint8_t *hash){
         return NULL;
     }
 
+    //goes through all nodes in the bucket
     while (nextNode != NULL)
     {
+        //validates its the hash we want and returns it
         if(validate_output(hash, nextNode->number) == 0){
             return &nextNode->number;
         }
+        //next node in the bucket
         nextNode = nextNode->next;
     }
    
     return NULL;
 }
 
-int validate_output(uint8_t *hash, uint64_t answer){
 
+int validate_output(uint8_t *hash, uint64_t answer){
+    // Converts the answer to little endian byte order
     uint64_t output = htole64(answer);
     uint8_t validate_hash[32];
+
+    //creates the hash and compere the hashes
     lonesha256(validate_hash, (const unsigned char *)&output, sizeof(output));
     if (memcmp(validate_hash, hash, 32) == 0) {
         return 0;
@@ -105,7 +114,7 @@ int insert(HashTable *table, uint8_t *hash, uint64_t answer){
     //     return -1;
     // }
 
-
+    //Makes it so the hashtable can only have MAX_NODES nodes
     if(table->node_count >= MAX_NODES){
         return -1;
     }
@@ -134,6 +143,7 @@ int insert(HashTable *table, uint8_t *hash, uint64_t answer){
         table->buckets[bucket_index].head = new_input;
     }
 
+    //a new node has been added
     table->node_count++;
 
     return 0;
