@@ -145,12 +145,11 @@ int main(int argc, char *argv[])
         
         if (search != NULL && *search >= quest->start && *search <= quest->end)
         {
-        ssize_t bytes = send(
-            quest->client_fd,
-            buf + total_sent,
-            PACKET_RESPONSE_SIZE - total_sent,
-            MSG_NOSIGNAL);
-
+            ssize_t bytes = send(
+                quest->client_fd,
+                8 ,
+                PACKET_RESPONSE_SIZE,
+                MSG_NOSIGNAL);
         }
         free(req_buf);
         continue;
@@ -220,22 +219,17 @@ void *adventurer(void *arg)
 
         printf("Quest accepted!\n");
 
-        if(found_answer == 0)
-        {
-          
+        printf(
+            "Searching from %llu to %llu\n",
+            (unsigned long long)quest->start,
+            (unsigned long long)quest->end);
 
-            printf(
-                "Searching from %llu to %llu\n",
-                (unsigned long long)quest->start,
-                (unsigned long long)quest->end);
-
-            answer = loneshaSolver(
-                quest->start,
-                quest->end,
-                quest->hash);
+        answer = loneshaSolver(
+            quest->start,
+            quest->end,
+            quest->hash);
             
             
-        }
 
         uint64_t answer_net = htobe64(answer);
 
