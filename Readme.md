@@ -19,7 +19,7 @@ Repository Structure
 Branch 
 main - Finial implementation
 Without-Hashtable-Experiment - Is main but without the hashtable
-SimonExperimen
+SimonExperiment
 
 Authors
 
@@ -28,6 +28,6 @@ Authors
 * Luca, Student ID: s261996, Github name: lucazambelloni (mail: s26996@dtu.dk)
 and luke3010z (mail: luca3e0@gmail.com)
 
-* Simon, Student ID: s214528, Github name: SimonDTU and SimonDamsgaard
+* Simon Paus Damsgaard, Student ID: s214528, Github name: SimonDTU and SimonDamsgaard s214528@dtu.dk
 
 
