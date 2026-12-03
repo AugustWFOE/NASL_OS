@@ -151,6 +151,7 @@ int main(int argc, char *argv[])
         // If the method failed for some reason we close the client as we have not gotten a sufficient message
         if (readRequest(client_fd, req_buf) != 1)
         {
+            printf("Read Failed");
             close(client_fd);
             continue;
         }
@@ -213,10 +214,11 @@ void *adventurer(void *arg)
         // We instantiate the answer variable and the int that will serve as a boolean for the hashtable lookup
         uint64_t answer;
         int found_answer = 0;
-        // 
+        // We lock the hashtable and search the hashtable for the hash the client has provided
         pthread_mutex_lock(&database_mutex);
         uint64_t *search = lookup(&database, quest->hash);
-        
+        // If the hash found is the same then we have already calculated our answer and we can send it back
+        // immeadiately
         if (search != NULL && *search >= quest->start && *search <= quest->end)
         {
             answer = *search;
