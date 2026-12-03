@@ -32,7 +32,7 @@ Authors
 Student ID: s245909 
 Github name: BobVonAnd s245909@dtu.dk
 
-* Luca
+* Luca Zambelloni
 Student ID: s261996 
 Github name: lucazambelloni (mail: s26996@dtu.dk) and luke3010z (mail: luca3e0@gmail.com)
 
