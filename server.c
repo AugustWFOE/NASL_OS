@@ -330,14 +330,17 @@ int readRequest(int client_fd, uint8_t *req_buf)
     // While the amount we have read is less than the packet size we continue reading
     while (total_read < PACKET_REQUEST_SIZE)
     {
+        // We attempt to read the entire Packet
         ssize_t bytes = read(client_fd, req_buf + total_read, PACKET_REQUEST_SIZE - total_read);
+        // Stop reading if a read error occurs
         if (bytes <= 0)
         {
             break;
         }
+        // We increment the amount we have written
         total_read += bytes;
     }
-
+    // If we are done reading by the amount read is less than the packet size we have an error
     if (total_read < PACKET_REQUEST_SIZE)
     {
         return 0;
@@ -345,20 +348,23 @@ int readRequest(int client_fd, uint8_t *req_buf)
 
     return 1;
 }
-
+// This method is responsible for the priority queue
 int requestScheduler(struct request *req)
 {
+    // We start by decreasing the priority we got from the request by one to fit the indexes, which are 0 indexed
     uint8_t p = req -> prio - 1;
-
+    // We create and allocate space for the QueueNode
     struct QueueNode *node = malloc(sizeof(struct QueueNode));
     if (node == NULL)
         return -1;
-
+    // We updated the values of the node, starting with next = NULL as it currently isn't in the queue
     node->data = req;
     node->next = NULL;
-
+    // We take the PriorityQueue node at the index of the priority
     struct PriorityQueue *q = &queues[p];
-
+    //There are two cases either the linked list at the index is empty therefore NULL
+    // and the new node is the head and tail
+    // or it is not empty and therefore the new node is the new tail
     if (q->tail == NULL)
     {
         q->head = node;
