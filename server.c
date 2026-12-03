@@ -138,19 +138,18 @@ int main(int argc, char *argv[])
         uint8_t req_buf[PACKET_REQUEST_SIZE];
         uint64_t *search = lookup(&database, req_buf[PACKET_REQUEST_HASH_OFFSET]);
         
-        if (search != NULL && *search >= quest->start && *search <= quest->end)
+        if (search != NULL )
         {
             uint64_t answer_net = htobe64(search);
+            const uint8_t *buf = (const uint8_t *)&answer_net;
             ssize_t bytes = send(
                 client_fd,
-                uint8_t ,
+                buf,
                 PACKET_RESPONSE_SIZE,
                 MSG_NOSIGNAL);
         }
         free(req_buf);
         continue;
-        }
-
         if (checkRequestSize(client_fd, req_buf) != 1)
         {
             close(client_fd);
