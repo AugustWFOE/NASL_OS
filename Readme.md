@@ -15,6 +15,8 @@ Repository Structure
 * hashtable.c - implementation of hashtable
 * hashtable.h - hashtable declarations
 * Makefile – Compilation instructions
+* lonesha256.h - SHA-256 implementation.
+* messages.h - Message definitions.
 
 Branch 
 * main - Finial implementation
@@ -23,11 +25,20 @@ Branch
 
 Authors
 
-* Nikolaj C. Ørskou, Student ID: s245909, Github name: BobVonAnd s245909@dtu.dk
 
-* Luca, Student ID: s261996, Github name: lucazambelloni (mail: s26996@dtu.dk)
-and luke3010z (mail: luca3e0@gmail.com)
+* Nikolaj C. Ørskou
+Student ID: s245909 
+Github name: BobVonAnd s245909@dtu.dk
 
-* Simon Paus Damsgaard, Student ID: s214528, Github name: SimonDTU and SimonDamsgaard s214528@dtu.dk
+* Luca
+Student ID: s261996 
+Github name: lucazambelloni (mail: s26996@dtu.dk) and luke3010z (mail: luca3e0@gmail.com)
 
 
+* Simon Paus Damsgaard
+Student ID: s214528
+Github name: SimonDTU and SimonDamsgaard s214528@dtu.dk
+
+* August Witte Feentved Ødum
+Student ID: s244681
+Github name: AugustWFOE s244681@dtu.dk
