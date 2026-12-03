@@ -21,6 +21,7 @@
 #include <errno.h>
 
 #include <stdatomic.h>
+#include <stdbool.h>
 
 // sem_t thread_slots;
 
@@ -29,7 +30,33 @@ uint64_t loneshaSolver(uint64_t start, uint64_t end, const uint8_t *target_hash)
 int checkRequestSize(int client_fd, uint8_t *req_buf);
 
 _Atomic uint64_t hash_counter = 0;
-int counter_increment = 1000;
+#define CHUNK_SIZE 1000
+
+
+bool claim_uncharted(uint64_t *start){
+    uint64_t current = atomic_load(&hash_counter);
+
+    while (1)
+    {
+        if (current > UINT64_MAX - CHUNK_SIZE){ // Need to check if it would overflow
+            return false;                       // Notably
+        }
+
+        bool success = atomic_compare_exchange_weak( // Attempting to reserve the chunk
+            &hash_counter,
+            &current,
+            current + CHUNK_SIZE
+        );
+
+        if (success)
+        {
+            *start = current;         // If unsuccessful, current is automatically updated
+            return true;              // with the latest value of hash_counter.
+        }
+
+
+    }
+}
 
 struct request
 {
@@ -289,34 +316,45 @@ void *adventurer(void *arg)
 
         free(quest);
             
-        } else { //Idle work
+        } else { 
 
             pthread_mutex_unlock(&quest_mutex);
 
-            uint64_t old_counter = atomic_fetch_add(&hash_counter, counter_increment);
+            //printf("No quests, grinding instead!");
 
-            printf("Thread %lu reserved %llu to %llu\n",
-            (unsigned long)pthread_self(),
-            (unsigned long long)old_counter,
-            (unsigned long long)(old_counter + counter_increment - 1));
-
-
-
-                for(uint64_t i = old_counter; i < old_counter + counter_increment; i++){
+            uint64_t old_counter;
+            if (claim_uncharted(&old_counter)){ // Successfully reserved a chunk
+                for (uint64_t offset = 0; offset < CHUNK_SIZE; offset++) //Using an offset to prevent i from overflowing and messing up the loop
+                {
+                    uint64_t i = old_counter + offset;
 
                     uint8_t hash[32];
                     uint64_t le_val = htole64(i);
 
                     lonesha256(hash, (const unsigned char *)&le_val, sizeof(le_val));
 
-                    pthread_mutex_lock(&database_mutex);
-                    int insert_result = insert(&database, hash, i);
+                    pthread_mutex_lock(&database_mutex); //Still need mutexes, ideally should be batch inserted but will do for now
+                    int result = insert(&database, hash, i);
                     pthread_mutex_unlock(&database_mutex);
 
-                    if (insert_result != 0){
-                        printf("Catastrophic failure");
-                    }
+                    if (result != 0)
+                        fprintf(stderr, "Hashtable insertion failed somehow\n");
+                }
             }
+            else
+            {
+                printf("Everything has been charted, awaiting new quests.");
+                    pthread_mutex_lock(&quest_mutex); //Need to lock again for cond_wait
+
+                    while (isQueueEmpty())
+                    {
+                        pthread_cond_wait(&quest_available, &quest_mutex);
+                    }
+
+                    pthread_mutex_unlock(&quest_mutex);
+        }
+            
+            
         }
 
     
