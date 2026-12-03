@@ -141,6 +141,20 @@ int main(int argc, char *argv[])
         printf("Client connected!\n");
 
         uint8_t req_buf[PACKET_REQUEST_SIZE];
+        uint64_t *search = lookup(&database, req_buf[PACKET_REQUEST_HASH_OFFSET]);
+        
+        if (search != NULL && *search >= quest->start && *search <= quest->end)
+        {
+        ssize_t bytes = send(
+            quest->client_fd,
+            buf + total_sent,
+            PACKET_RESPONSE_SIZE - total_sent,
+            MSG_NOSIGNAL);
+
+        }
+        free(req_buf);
+        continue;
+        }
 
         if (checkRequestSize(client_fd, req_buf) != 1)
         {
@@ -205,21 +219,6 @@ void *adventurer(void *arg)
         pthread_mutex_unlock(&quest_mutex);
 
         printf("Quest accepted!\n");
-
-        uint64_t answer;
-        int found_answer = 0;
-
-        pthread_mutex_lock(&database_mutex);
-        uint64_t *search = lookup(&database, quest->hash);
-        
-
-        if (search != NULL && *search >= quest->start && *search <= quest->end)
-        {
-            answer = *search;
-            found_answer = 1;
-          
-        }
-        pthread_mutex_unlock(&database_mutex);
 
         if(found_answer == 0)
         {
