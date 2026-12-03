@@ -20,12 +20,15 @@
 
 #include <errno.h>
 
-// sem_t thread_slots;
-
-void *adventurer(void *client); // answeringMachine
+// Here we instantiate our methods
+// adventurer is the name of the worker thread
+void *adventurer(void *client); 
+// This method solves hashes by bruteforcing from start to end
 uint64_t loneshaSolver(uint64_t start, uint64_t end, const uint8_t *target_hash);
-int checkRequestSize(int client_fd, uint8_t *req_buf);
+// This method reads the information from the request packet. 
+int readRequest(int client_fd, uint8_t *req_buf);
 
+// This struct is used to save the data from an individual request.
 struct request
 {
     uint64_t start;
@@ -34,39 +37,41 @@ struct request
     uint8_t prio;
     int client_fd;
 };
+// Used by the priority queue to save requests in the linked list
 struct QueueNode
 {
     struct request *data;
     struct QueueNode *next;
 };
-
+// This struct is used to create the priority queue
+// Every index in the priority queue is one of these structs which enables quick removal and attachment
+// of QueueNodes to the priority queue
 struct PriorityQueue
 {
     struct QueueNode *head;
     struct QueueNode *tail;
 };
-
+// The length of the priority queue is instantiated according to the 16 priorities
 struct PriorityQueue queues[16] = {0};
-
+// More methods are instantiated
 int requestScheduler(struct request *req);
 struct request *getRequest(void);
 int isQueueEmpty(void);
-
+// Here we define the amount of threads we will create and create an array to save them
 #define MAX_THREADS 4
 pthread_t party[MAX_THREADS]; //(workers)
-
+//Here we instantiate the mutexes for requests, also called quests
 pthread_mutex_t quest_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t quest_available = PTHREAD_COND_INITIALIZER;
-
+// The mutex for the hash table is instantiated
 pthread_mutex_t database_mutex = PTHREAD_MUTEX_INITIALIZER;
-
-// pthread_mutex_t answer_mutex = PTHREAD_MUTEX_INITIALIZER;
-
+// The hashtable is instantiated
 HashTable database = {0};
-
+// Here the server thread starts. 
+// The server has to be provided with a server name and port number. 
 int main(int argc, char *argv[])
 {
-    // Makes sure that the hashtable can only be created ones
+    // Makes sure that the hashtable can only be created once
     // otherwise it will create a memory leak.
     // The hashtable is initialized with 1024 buckets
     if (database.buckets == NULL)
@@ -76,29 +81,28 @@ int main(int argc, char *argv[])
             return 1;
         }
     }
-
+    // If there are less than two arguments when the server is called then it is missing a port number
     if (argc < 2)
     {
         printf("Please provide port number");
         return 1;
     };
-
-    // if (sem_init(&thread_slots, 0, MAX_THREADS) == -1)
-    // {
-    //     perror("sem_init");
-    //     return 1;
-    // }
-
-    uint16_t port_number = (uint16_t)atoi(argv[1]); // Perhaps this should be validated
-
+    // We convert the port number from a string in the argument to an integer
+    uint16_t port_number = (uint16_t)atoi(argv[1]); 
+    // We check if the port number is valid and if not we exit the program
+    if (port_number < 1024){
+        printf("Please don't pick a restricted port number");
+        return 1;
+    }
+    // We create the TCP socket so the client can connect to our server. 
     int server_fd = socket(AF_INET, SOCK_STREAM, 0);
-
+    // If there was an error when creating the socket we exit the program
     if (server_fd == -1)
     {
         perror("socket");
         return 1;
     }
-
+    // We finish setting up the server by giving it a specified IP adress
     struct sockaddr_in address;
 
     address.sin_family = AF_INET;
@@ -111,7 +115,7 @@ int main(int argc, char *argv[])
         close(server_fd);
         return 1;
     }
-
+    // The server starts listening for the client. 
     if (listen(server_fd, 10) == -1)
     {
         perror("listen");
@@ -120,18 +124,20 @@ int main(int argc, char *argv[])
     }
 
     printf("Server listening on port %u\n", port_number);
-
+    // We create the work threads, the amount depending on the number specified at the top
     for (int i = 0; i < MAX_THREADS; i++)
     {
         pthread_create(&party[i], NULL, adventurer, NULL);
-    } // Should probably handle errors
+    }
 
     printf("Party (workers) created!");
-
+    // We start the primary loop of the server. It will accept clients, create requests and 
+    // send them to the priority queue
     while (1)
     {
+        // The file descriptor of the client is created
         int client_fd = accept(server_fd, NULL, NULL);
-
+        // If it failed the server tries to listen again
         if (client_fd == -1)
         {
             perror("accept");
@@ -139,31 +145,27 @@ int main(int argc, char *argv[])
         }
 
         printf("Client connected!\n");
-
+        // We prepare the byte array that will be filled with the hash details from the client
         uint8_t req_buf[PACKET_REQUEST_SIZE];
-
-        if (checkRequestSize(client_fd, req_buf) != 1)
+        // We use the method readRequest to make sure the entire request is read
+        // If the method failed for some reason we close the client as we have not gotten a sufficient message
+        if (readRequest(client_fd, req_buf) != 1)
         {
+            printf("Read Failed");
             close(client_fd);
             continue;
         }
         printf("Request successfully received!\n");
-
+        // We instantiated the varibles that will hold the start and end values of the hash
         uint64_t start_net, end_net;
         memcpy(&start_net, &req_buf[PACKET_REQUEST_START_OFFSET], sizeof(uint64_t));
         memcpy(&end_net, &req_buf[PACKET_REQUEST_END_OFFSET], sizeof(uint64_t));
-
+        // We load in the priority from the message
         uint8_t priority = req_buf[PACKET_REQUEST_PRIO_OFFSET];
-
+        // We create a request called newrequest and allocate the apropriate memory
         struct request *newrequest = malloc(sizeof(struct request));
-
-        if (newrequest == NULL)
-        {
-            perror("malloc");
-            close(client_fd);
-            continue;
-        }
-
+        // We updated all the values of the request. This will be used by the lonesha solver and 
+        // the priority queue
         newrequest->start = be64toh(start_net);
         newrequest->end = be64toh(end_net);
         newrequest->client_fd = client_fd;
@@ -171,66 +173,52 @@ int main(int argc, char *argv[])
         memcpy(
             newrequest->hash, &req_buf[PACKET_REQUEST_HASH_OFFSET], 32);
 
-        // Priotime?
+
+        // We lock the priority queue with the mutex and then access the resource before unlocking it.
         pthread_mutex_lock(&quest_mutex);
 
         requestScheduler(newrequest);
-
+        // We make sure to tell the other threads that there is a new request as they might have been sleeping
         pthread_cond_signal(&quest_available);
 
         pthread_mutex_unlock(&quest_mutex);
-
-        // Right now creating threads at the beginning
-
-        // sem_wait(&thread_slots);
-
-        // if (pthread_create(&thread, NULL, adventurer, getRequest()) != 0)
-        // {
-        //     perror("pthread_create");
-
-        //     sem_post(&thread_slots);
-
-        //     close(client_fd);
-        //     free(newrequest);
-        // }
-        // else
-        // {
-        //     pthread_detach(thread);
-        // }
     }
-
+    // We don't expect to ever get here, bur if we do we close the server
     close(server_fd);
     return 0;
 }
-
+// This method is what each of our worker threads run
+// It receives no input, but because of how it is created in pthread_create it needs to receive an argument
 void *adventurer(void *arg)
 {
-
+    // The worker tells the compiler that the argument is NULL and isn't needed. 
     (void)arg;
-
+    // The worker starts the client handling loop
     while (1)
     {
-
+        // The worker will lock the priority queue before checking if it's empty
         pthread_mutex_lock(&quest_mutex);
 
         while (isQueueEmpty())
         {
+            // If the queue was empty, the thread will sleep until quest_available is changed
+            //When the quest_mutex is available the thread will wake again and check if the queue is still empty
             pthread_cond_wait(&quest_available, &quest_mutex);
         }
-
+        // The worker gets the highest priority request from the priority queue
         struct request *quest = getRequest();
-
+        // The worker unlocks the priority queue
         pthread_mutex_unlock(&quest_mutex);
 
         printf("Quest accepted!\n");
-
+        // We instantiate the answer variable and the int that will serve as a boolean for the hashtable lookup
         uint64_t answer;
         int found_answer = 0;
-
+        // We lock the hashtable and search the hashtable for the hash the client has provided
         pthread_mutex_lock(&database_mutex);
         uint64_t *search = lookup(&database, quest->hash);
-        
-
+        // If the hash found is the same then we have already calculated our answer and we can send it back
+        // immeadiately
         if (search != NULL && *search >= quest->start && *search <= quest->end)
         {
             answer = *search;
@@ -331,7 +319,7 @@ uint64_t loneshaSolver(uint64_t start, uint64_t end,
     return 0;
 }
 
-int checkRequestSize(int client_fd, uint8_t *req_buf)
+int readRequest(int client_fd, uint8_t *req_buf)
 {
     ssize_t total_read = 0;
     while (total_read < PACKET_REQUEST_SIZE)
