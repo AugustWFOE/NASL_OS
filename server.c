@@ -29,7 +29,7 @@ uint64_t loneshaSolver(uint64_t start, uint64_t end, const uint8_t *target_hash)
 int checkRequestSize(int client_fd, uint8_t *req_buf);
 
 _Atomic uint64_t hash_counter = 0;
-int counter_increment = 100;
+int counter_increment = 1000;
 
 struct request
 {
@@ -218,17 +218,10 @@ void *adventurer(void *arg)
 
         pthread_mutex_lock(&quest_mutex);
 
-        while (isQueueEmpty())
+        if (!isQueueEmpty())
         {
-            
-            int old_counter = atomic_fetch_add(&hash_counter, counter_increment);
-            for(int i = old_counter; i > old_counter + counter_increment){
 
-            };
-            
-        }
-
-        struct request *quest = getRequest();
+            struct request *quest = getRequest();
 
         pthread_mutex_unlock(&quest_mutex);
 
@@ -295,6 +288,24 @@ void *adventurer(void *arg)
         close(quest->client_fd);
 
         free(quest);
+            
+        } else { //Idle work
+
+            pthread_mutex_unlock(&quest_mutex);
+
+            
+
+            uint64_t old_counter = atomic_fetch_add(&hash_counter, counter_increment);
+            if (lookup(&database, old_counter) == NULL){
+                for(uint64_t i = old_counter; i < old_counter + counter_increment){
+                    uint8_t hash[32];
+                    uint64_t le_val = htole64(i);
+                    lonesha256(hash, (const unsigned char *)&le_val, sizeof(le_val));
+                };
+            };
+        }
+
+    
     }
 
     return NULL;
