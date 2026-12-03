@@ -144,9 +144,9 @@ int main(int argc, char *argv[])
         }
         printf("Request successfully received!\n");
 
-
+        pthread_mutex_lock(&database_mutex);
         uint64_t *search = lookup(&database, &req_buf[PACKET_REQUEST_HASH_OFFSET]);
-        
+        pthread_mutex_unlock(&database_mutex);
         if (search != NULL )
         {
             uint64_t answer_net = htobe64(*search);
@@ -202,7 +202,7 @@ void *adventurer(void *arg)
 
     while (1)
     {
-        uint64_t answer;
+
         pthread_mutex_lock(&quest_mutex);
 
         while (isQueueEmpty())
@@ -216,16 +216,39 @@ void *adventurer(void *arg)
 
         printf("Quest accepted!\n");
 
-        printf(
-            "Searching from %llu to %llu\n",
-            (unsigned long long)quest->start,
-            (unsigned long long)quest->end);
+        uint64_t answer;
+        int found_answer = 0;
 
-        answer = loneshaSolver(
-            quest->start,
-            quest->end,
-            quest->hash);
+        pthread_mutex_lock(&database_mutex);
+        uint64_t *search = lookup(&database, quest->hash);
+        
+
+        if (search != NULL && *search >= quest->start && *search <= quest->end)
+        {
+            answer = *search;
+            found_answer = 1;
+            printf("Cache hit | Inputs: %zu\n", database.node_count);
+          
+        }
+        pthread_mutex_unlock(&database_mutex);
+
+        if(found_answer == 0)
+        {
+          
+
+            printf(
+                "Searching from %llu to %llu\n",
+                (unsigned long long)quest->start,
+                (unsigned long long)quest->end);
+
+            answer = loneshaSolver(
+                quest->start,
+                quest->end,
+                quest->hash);
             
+            
+        }
+
         uint64_t answer_net = htobe64(answer);
 
         size_t total_sent = 0;
