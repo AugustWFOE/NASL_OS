@@ -219,17 +219,17 @@ void *adventurer(void *arg)
         uint64_t answer;
         int found_answer = 0;
 
-        pthread_mutex_lock(&database_mutex);
-        uint64_t *search = lookup(&database, quest->hash);
+        // pthread_mutex_lock(&database_mutex);
+        // uint64_t *search = lookup(&database, quest->hash);
         
 
-        if (search != NULL && *search >= quest->start && *search <= quest->end)
-        {
-            answer = *search;
-            found_answer = 1;
+        // if (search != NULL && *search >= quest->start && *search <= quest->end)
+        // {
+        //     answer = *search;
+        //     found_answer = 1;
           
-        }
-        pthread_mutex_unlock(&database_mutex);
+        // }
+        // pthread_mutex_unlock(&database_mutex);
 
         if(found_answer == 0)
         {
