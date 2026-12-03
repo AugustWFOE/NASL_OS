@@ -4,7 +4,7 @@
 #include <stdint.h>
 #include <stddef.h>
 
-#define MAX_NODES 5000
+#define MAX_NODES 1000000
 
 typedef struct Node{
     uint64_t number;
