@@ -108,7 +108,7 @@ int insert(HashTable *table, uint8_t *hash, uint64_t answer){
 
 
     if(table->node_count >= MAX_NODES){
-        printf("hit\n");
+        printf("Hit | Inputs: %zu\n", database.node_count);
         return -1;
     }
 
