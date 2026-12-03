@@ -153,6 +153,7 @@ int main(int argc, char *argv[])
             const uint8_t *buf = (const uint8_t *)&answer_net;
             ssize_t bytes = send(
                 client_fd,
+                &answer_net,
                 PACKET_RESPONSE_SIZE,
                 MSG_NOSIGNAL);
                 close(client_fd);
