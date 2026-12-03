@@ -145,6 +145,7 @@ int main(int argc, char *argv[])
         
         if (search != NULL && *search >= quest->start && *search <= quest->end)
         {
+            uint64_t answer_net = htobe64(search);
             ssize_t bytes = send(
                 quest->client_fd,
                 8 ,
@@ -205,7 +206,7 @@ void *adventurer(void *arg)
 
     while (1)
     {
-
+        uint64_t answer;
         pthread_mutex_lock(&quest_mutex);
 
         while (isQueueEmpty())
