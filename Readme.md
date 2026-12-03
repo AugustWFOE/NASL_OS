@@ -22,9 +22,10 @@ Branch
 * main - Finial implementation
 * Without-Hashtable-Experiment - Is main but without the hashtable
 * SimonExperiment
+* LucaBefExperiment - (before the experiment)
+* LucaAftExperiment - (after experiment)
 
 Authors
-
 
 * Nikolaj C. Ørskou
 Student ID: s245909 
