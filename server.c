@@ -30,7 +30,7 @@ uint64_t loneshaSolver(uint64_t start, uint64_t end, const uint8_t *target_hash)
 int checkRequestSize(int client_fd, uint8_t *req_buf);
 
 _Atomic uint64_t hash_counter = 0;
-#define CHUNK_SIZE 100
+#define CHUNK_SIZE 10000
 
 
 bool claim_uncharted(uint64_t *start){
