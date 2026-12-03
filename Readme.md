@@ -16,7 +16,7 @@ Repository Structure
 * hashtable.h - hashtable declarations
 * Makefile – Compilation instructions
 * lonesha256.h - SHA-256 implementation.
-* messages.h - Message definitions.
+* messages.h - Defines the request and response packet structure
 
 Branch 
 * main - Finial implementation
