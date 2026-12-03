@@ -136,25 +136,29 @@ int main(int argc, char *argv[])
         printf("Client connected!\n");
 
         uint8_t req_buf[PACKET_REQUEST_SIZE];
-        uint64_t *search = lookup(&database, req_buf[PACKET_REQUEST_HASH_OFFSET]);
         
-        if (search != NULL )
-        {
-            uint64_t answer_net = htobe64(search);
-            const uint8_t *buf = (const uint8_t *)&answer_net;
-            ssize_t bytes = send(
-                client_fd,
-                buf,
-                PACKET_RESPONSE_SIZE,
-                MSG_NOSIGNAL);
-        }
-        continue;
         if (checkRequestSize(client_fd, req_buf) != 1)
         {
             close(client_fd);
             continue;
         }
         printf("Request successfully received!\n");
+
+
+        uint64_t *search = lookup(&database, &req_buf[PACKET_REQUEST_HASH_OFFSET]);
+        
+        if (search != NULL )
+        {
+            uint64_t answer_net = htobe64(*search);
+            const uint8_t *buf = (const uint8_t *)&answer_net;
+            ssize_t bytes = send(
+                client_fd,
+                buf,
+                PACKET_RESPONSE_SIZE,
+                MSG_NOSIGNAL);
+                close(client_fd);
+                continue;
+        }
 
         uint64_t start_net, end_net;
         memcpy(&start_net, &req_buf[PACKET_REQUEST_START_OFFSET], sizeof(uint64_t));
