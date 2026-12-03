@@ -151,7 +151,7 @@ int main(int argc, char *argv[])
         {
             uint64_t answer_net = htobe64(*search);
             const uint8_t *buf = (const uint8_t *)&answer_net;
-            ssize_t bytes = send(
+            send(
                 client_fd,
                 PACKET_RESPONSE_SIZE,
                 MSG_NOSIGNAL);
