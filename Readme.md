@@ -1,7 +1,7 @@
 NASL_OS - Operating Systems (02159)
 
 This is a project using multithreaded TCP sockets in C. This server will reverse a given hash,
-using sha256. The server employs two data strucktures such as a priority queue and a hashtable.
+using sha256. The server employs two data structures; a priority queue and a hashtable.
 It also uses mutex to handle race conditions.
 
 To compile the server run the command:
@@ -27,7 +27,8 @@ Branch
 * LucaAftExperiment - (after experiment)
 
 * main-basic - Contains the basic version of the server AKA prototype
-* NonPrioQueueBranch - 
+* NonPrioQueueBranch -
+* queueFunc - 
 
 Authors
 
