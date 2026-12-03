@@ -58,6 +58,9 @@ pthread_t party[MAX_THREADS]; //(workers)
 pthread_mutex_t quest_mutex = PTHREAD_MUTEX_INITIALIZER;
 pthread_cond_t quest_available = PTHREAD_COND_INITIALIZER;
 
+uint64_t total_hashes = 0;
+pthread_mutex_t counter_mutex = PTHREAD_MUTEX_INITIALIZER;
+
 // pthread_mutex_t answer_mutex = PTHREAD_MUTEX_INITIALIZER;
 
 int main(int argc, char *argv[])
@@ -221,6 +224,17 @@ void *adventurer(void *arg)
             quest->start,
             quest->end,
             quest->hash);
+
+        uint64_t hashes = answer - quest->start + 1;
+
+        pthread_mutex_lock(&counter_mutex);
+
+        total_hashes += hashes;
+
+        printf("Total hashes: %llu\n",
+               (unsigned long long)total_hashes);
+
+        pthread_mutex_unlock(&counter_mutex);
 
         printf(
             "Start: %llu | End: %llu | Answer: %llu | "
