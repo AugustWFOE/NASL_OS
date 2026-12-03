@@ -1,0 +1,33 @@
+NASL_OS - Operating Systems (02159)
+
+This is a project using multithreaded TCP sockets in C. This server will reverse a given hash,
+using sha256. The server employs two data strucktures such as a priority queue and a hashtable.
+It also uses mutex to handle race conditions.
+
+To compile the server run the command:
+make
+
+And for starting the server run:
+./server 5003
+
+Repository Structure
+* server.c - main
+* hashtable.c - implementation of hashtable
+* hashtable.h - hashtable declarations
+* Makefile – Compilation instructions
+
+Branch 
+main - Finial implementation
+Without-Hashtable-Experiment - Is main but without the hashtable
+SimonExperimen
+
+Authors
+
+* Nikolaj C. Ørskou, Student ID: s245909, Github name: BobVonAnd s245909@dtu.dk
+
+* Luca, Student ID: s261996, Github name: lucazambelloni (mail: s26996@dtu.dk)
+and luke3010z (mail: luca3e0@gmail.com)
+
+* Simon, Student ID: s214528, Github name: SimonDTU and SimonDamsgaard
+
+
