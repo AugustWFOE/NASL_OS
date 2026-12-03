@@ -4,7 +4,10 @@ This is a project using multithreaded TCP sockets in C. This server will reverse
 using sha256. The server employs two data structures; a priority queue and a hashtable.
 It also uses mutex to handle race conditions.
 
-To compile the server run the commands:
+To compile the server run the commands (clean is only necessary if there's a server executable):
+
+make clean
+
 make
 
 And for starting the server run:
