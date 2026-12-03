@@ -12,8 +12,7 @@ create_hashtable(HashTable *table, size_t bucket_count)
      imagine its the constructor for the hashtable.
 
 hash_function(HashTable *table, uint8_t *hash)
-    -loops through the hash array and takes modulo for each index
-     and added the rest to the next index.
+    -Find the hash index
 
 *lookup(HashTable *table, uint8_t *hash)
     -returns a address for the answer we are looking for or NULL if it doesn't exist.
