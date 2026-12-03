@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <endian.h>
-
+#include <stdio.h>
 
 /*
 create_hashtable(HashTable *table, size_t bucket_count)
