@@ -42,6 +42,7 @@ int create_hashtable(HashTable *table, size_t bucket_count){
     }
 
     table->buckets_count = bucket_count;
+    table->node_count = 0;
 
     return 0;
 }
@@ -105,6 +106,13 @@ int insert(HashTable *table, uint8_t *hash, uint64_t answer){
     //     return -1;
     // }
 
+
+    if(table->node_count >= MAX_NODES){
+        return -1;
+    }
+
+    
+
     //Creates a new Node with the new answer values
     Node *new_input = malloc(sizeof(Node));
     if(new_input == NULL){
@@ -126,6 +134,8 @@ int insert(HashTable *table, uint8_t *hash, uint64_t answer){
     }else{
         table->buckets[bucket_index].head = new_input;
     }
+
+    table->node_count++;
 
     return 0;
 }

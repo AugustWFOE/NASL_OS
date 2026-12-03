@@ -4,6 +4,8 @@
 #include <stdint.h>
 #include <stddef.h>
 
+#define MAX_NODES 1000000
+
 typedef struct Node{
     uint64_t number;
     struct Node *next;    
@@ -16,6 +18,7 @@ typedef struct{
 typedef struct {
    Bucket *buckets;
    size_t buckets_count;
+   size_t node_count;
 }HashTable;
 
 int create_hashtable(HashTable *table, size_t bucket_count);
