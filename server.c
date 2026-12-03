@@ -150,7 +150,6 @@ int main(int argc, char *argv[])
         if (search != NULL )
         {
             uint64_t answer_net = htobe64(*search);
-            const uint8_t *buf = (const uint8_t *)&answer_net;
             ssize_t bytes = send(
                 client_fd,
                 &answer_net,
