@@ -148,7 +148,6 @@ int main(int argc, char *argv[])
                 PACKET_RESPONSE_SIZE,
                 MSG_NOSIGNAL);
         }
-        free(req_buf);
         continue;
         if (checkRequestSize(client_fd, req_buf) != 1)
         {
