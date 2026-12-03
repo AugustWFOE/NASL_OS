@@ -378,31 +378,35 @@ int requestScheduler(struct request *req)
 
     return 0;
 }
-
+// This method is used to get requests from the priority queue
 struct request *getRequest(void)
 {
+    // Starting at index 15 so we always get the highest indexes first.
     for (int p = 15; p >= 0; p--)
     {
+        // We get the PriorityQueue node at the corresponding index of the iterator
         struct PriorityQueue *q = &queues[p];
-
+        //If the PriorityQueue node is empty, we skip to the next index
         if (q->head == NULL)
             continue;
-
+        // We get the top node of the linked list as it has waited the longest
         struct QueueNode *node = q->head;
         struct request *req = node->data;
-
+        // We then update the priorityQueue so the next head is the element under the previous head
         q->head = node->next;
-
+        // If there was none, then the tail should also be zero
+        // This is the case where there is only one element because then it is the head and the tail
         if (q->head == NULL)
             q->tail = NULL;
-
+        // We delete the node from memory and return the request
         free(node);
         return req;
     }
 
     return NULL;
 }
-
+//This method quickly checks if the queue is empty. It does this by iterating through the priority queue and 
+// if any of the indexes isn't NULL then the priority queue is not empty and it returns 0, otherwise it returns 1  
 int isQueueEmpty(void)
 {
     for (int p = 0; p < 16; p++)
