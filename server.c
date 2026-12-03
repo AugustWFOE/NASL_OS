@@ -142,7 +142,7 @@ int main(int argc, char *argv[])
         {
             uint64_t answer_net = htobe64(search);
             ssize_t bytes = send(
-                quest->client_fd,
+                client_fd,
                 uint8_t ,
                 PACKET_RESPONSE_SIZE,
                 MSG_NOSIGNAL);
@@ -225,8 +225,6 @@ void *adventurer(void *arg)
             quest->end,
             quest->hash);
             
-            
-
         uint64_t answer_net = htobe64(answer);
 
         size_t total_sent = 0;
