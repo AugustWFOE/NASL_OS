@@ -235,6 +235,7 @@ void *adventurer(void *arg)
         {
             answer = *search;
             found_answer = 1;
+            printf("Cache hit | Inputs: %zu\n", database.node_count);
           
         }
         pthread_mutex_unlock(&database_mutex);
