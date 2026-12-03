@@ -217,19 +217,17 @@ void *adventurer(void *arg)
         // We lock the hashtable and search the hashtable for the hash the client has provided
         pthread_mutex_lock(&database_mutex);
         uint64_t *search = lookup(&database, quest->hash);
-        // If the hash found is the same then we have already calculated our answer and we can send it back
-        // immeadiately
+        // If the hash found is the same then we have already calculated our answer 
+        // and we can send it back immeadiately
         if (search != NULL && *search >= quest->start && *search <= quest->end)
         {
             answer = *search;
             found_answer = 1;
         }
         pthread_mutex_unlock(&database_mutex);
-
+        // If we couldn't find the hash in the hash table we must solve it using loneshasolver. 
         if(found_answer == 0)
         {
-          
-
             printf(
                 "Searching from %llu to %llu\n",
                 (unsigned long long)quest->start,
@@ -242,12 +240,12 @@ void *adventurer(void *arg)
             
             
         }
-
+        // Now we know that we have the answe so we transform it back into big-endian
         uint64_t answer_net = htobe64(answer);
-
+        // Now we instantiate the variables used to send the answer back to the client.
         size_t total_sent = 0;
         const uint8_t *buf = (const uint8_t *)&answer_net;
-
+        // We start attempt to send the response back to the client
         while (total_sent < PACKET_RESPONSE_SIZE)
         {
             ssize_t bytes = send(
@@ -273,7 +271,7 @@ void *adventurer(void *arg)
 
             total_sent += (size_t)bytes;
         }
-
+        // We close the file descriptor and free the memory used by the request.
         close(quest->client_fd);
 
         free(quest);
@@ -281,18 +279,21 @@ void *adventurer(void *arg)
 
     return NULL;
 }
-
+// This is our method for solving the lonesha hashes. It receives the start and end point of the hash
+// and the hash it is suppose to archieve
 uint64_t loneshaSolver(uint64_t start, uint64_t end,
                        const uint8_t *target_hash)
 {
+    // We start by preparing the varible that will hold the calculated hash
     uint8_t hash[32];
-
+    // If the start is greater than the end there has been an error of some kind
     if (start > end)
         return 0;
-
+    // We load the first bytes as a usigned int.
     uint64_t first_bytes;
     memcpy(&first_bytes, target_hash, 8);
-  
+    // Our assumption is that if the first 8 bytes of the hash are the same, then the hash must be the same
+    // We start from the start value of message
     for (uint64_t i = start;; i++)
     {
         uint64_t le_val = htole64(i);
